@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة المدير العام — دلالية العقارات</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1B3A6B; --navy-light: #2A5298; --gold: #C9A84C; --gold-light: #E8C96A;
+    --cream: #F8F6F1; --white: #FFFFFF; --gray-100: #F3F4F6; --gray-200: #E5E7EB;
+    --gray-400: #9CA3AF; --gray-600: #4B5563; --gray-800: #1F2937;
+    --green: #10B981; --red: #EF4444; --orange: #F59E0B;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+    --shadow-md: 0 4px 16px rgba(27,58,107,0.12);
+    --shadow-lg: 0 8px 32px rgba(27,58,107,0.2);
+    --radius: 14px; --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Cairo','Segoe UI',sans-serif; background: var(--cream); color: var(--gray-800); min-height: 100vh; direction: rtl; }
+
+  /* ─── شاشة تسجيل الدخول ─── */
+  .login-screen {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+    background: linear-gradient(160deg, #0a1628 0%, #1B3A6B 60%, #2A5298 100%);
+  }
+  .login-box {
+    background: white; border-radius: 20px; padding: 40px 32px; max-width: 420px; width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3); text-align: center;
+  }
+  .login-logo { width: 64px; height: 64px; background: linear-gradient(135deg, var(--gold), var(--gold-light)); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 30px; margin: 0 auto 16px; }
+  .login-box h1 { font-size: 22px; font-weight: 900; color: var(--navy); margin-bottom: 4px; }
+  .login-box .login-sub { font-size: 13px; color: var(--gray-400); margin-bottom: 28px; }
+  .login-badge { display: inline-block; background: #FEF3C7; color: #92400E; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 50px; margin-bottom: 20px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; text-align: right; }
+  .form-group label { font-size: 12px; font-weight: 700; color: var(--navy); }
+  .form-group input {
+    padding: 11px 14px; border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm);
+    font-family: 'Cairo',sans-serif; font-size: 14px; direction: ltr; text-align: right;
+    outline: none; background: var(--gray-100); transition: border-color .2s;
+  }
+  .form-group input:focus { border-color: var(--navy-light); background: white; }
+  .btn-login {
+    width: 100%; background: linear-gradient(135deg, var(--navy), var(--navy-light)); color: white;
+    border: none; padding: 13px; border-radius: var(--radius-sm);
+    font-family: 'Cairo',sans-serif; font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 4px;
+    transition: opacity .2s;
+  }
+  .btn-login:hover { opacity: 0.92; }
+  .login-err { color: var(--red); font-size: 13px; min-height: 18px; margin-top: 8px; }
+
+  /* ─── لوحة التحكم ─── */
+  .admin-header {
+    background: linear-gradient(135deg, var(--navy), var(--navy-light));
+    padding: 0 24px; position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 20px rgba(27,58,107,0.3);
+  }
+  .admin-header-inner {
+    max-width: 1200px; margin: 0 auto; display: flex; align-items: center;
+    justify-content: space-between; height: 66px; gap: 8px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; color: white; }
+  .brand-icon { width: 40px; height: 40px; background: linear-gradient(135deg, var(--gold), var(--gold-light)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .brand strong { font-size: 16px; font-weight: 900; display: block; }
+  .brand span { font-size: 11px; opacity: 0.65; }
+  .btn-logout {
+    background: rgba(255,255,255,0.12); color: white; border: 1px solid rgba(255,255,255,0.25);
+    padding: 8px 16px; border-radius: var(--radius-sm); font-family: 'Cairo',sans-serif;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+
+  main { max-width: 1200px; margin: 0 auto; padding: 28px 24px 60px; }
+
+  /* ─── إحصائيات ─── */
+  .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap: 14px; margin-bottom: 28px; }
+  .stat-card { background: white; border-radius: var(--radius); padding: 18px 16px; text-align: center; box-shadow: var(--shadow-sm); }
+  .stat-card .stat-num { font-size: 28px; font-weight: 900; color: var(--navy); display: block; }
+  .stat-card .stat-label { font-size: 12px; color: var(--gray-400); font-weight: 600; margin-top: 2px; }
+
+  /* ─── شريط أعلى القسم ─── */
+  .section-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px; flex-wrap: wrap; gap: 10px;
+  }
+  .section-bar h2 { font-size: 18px; font-weight: 900; color: var(--navy); }
+  .btn-add {
+    background: linear-gradient(135deg, var(--navy), var(--navy-light)); color: white;
+    border: none; padding: 11px 24px; border-radius: var(--radius-sm);
+    font-family: 'Cairo',sans-serif; font-size: 14px; font-weight: 800; cursor: pointer;
+    display: flex; align-items: center; gap: 6px; transition: opacity .2s;
+  }
+  .btn-add:hover { opacity: 0.9; }
+
+  /* ─── جدول المكاتب ─── */
+  .offices-table-wrap { background: white; border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { background: linear-gradient(135deg, var(--navy), var(--navy-light)); }
+  thead th { color: white; padding: 14px 16px; font-size: 12px; font-weight: 700; text-align: right; white-space: nowrap; }
+  tbody tr { border-bottom: 1px solid var(--gray-100); transition: background .15s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--gray-100); }
+  tbody td { padding: 14px 16px; font-size: 13px; color: var(--gray-800); vertical-align: middle; }
+  .office-name-cell strong { display: block; font-weight: 800; color: var(--navy); font-size: 14px; }
+  .office-name-cell span { font-size: 12px; color: var(--gray-400); }
+  .badge-active { background: #D1FAE5; color: #065F46; padding: 3px 10px; border-radius: 50px; font-size: 11px; font-weight: 700; }
+
+  .link-cell { font-family: monospace; font-size: 11px; color: var(--navy-light); direction: ltr; text-align: left; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .action-btns { display: flex; gap: 6px; }
+  .btn-copy, .btn-delete-office {
+    padding: 6px 12px; border-radius: 6px; border: none;
+    font-family: 'Cairo',sans-serif; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .btn-copy { background: var(--navy); color: white; }
+  .btn-copy:hover { background: var(--navy-light); }
+  .btn-delete-office { background: #FEE2E2; color: var(--red); }
+  .btn-delete-office:hover { background: var(--red); color: white; }
+
+  .empty-table { text-align: center; padding: 50px 20px; color: var(--gray-400); }
+  .empty-table .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-table p { font-size: 14px; }
+
+  /* ─── نافذة إضافة مكتب ─── */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 1000; align-items: flex-start; justify-content: center; padding: 20px; overflow-y: auto; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: white; border-radius: 18px; width: 100%; max-width: 520px; margin: auto; }
+  .modal-header { background: linear-gradient(135deg, var(--navy), var(--navy-light)); padding: 20px 24px; border-radius: 18px 18px 0 0; display: flex; align-items: center; justify-content: space-between; }
+  .modal-title { color: white; font-size: 17px; font-weight: 800; }
+  .modal-close { background: rgba(255,255,255,0.15); color: white; border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+  .modal-body { padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+  .modal-body .form-group { margin-bottom: 0; }
+  .divider { border: none; border-top: 1px solid var(--gray-200); margin: 4px 0; }
+  .divider-label { font-size: 11px; font-weight: 800; color: var(--gold); text-transform: uppercase; }
+  .modal-footer { padding: 14px 24px; border-top: 1px solid var(--gray-200); display: flex; gap: 10px; }
+  .btn-save { background: linear-gradient(135deg, var(--navy), var(--navy-light)); color: white; border: none; padding: 11px 28px; border-radius: var(--radius-sm); font-family: 'Cairo',sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .btn-save:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-cancel { background: var(--gray-100); color: var(--gray-600); border: 1.5px solid var(--gray-200); padding: 11px 20px; border-radius: var(--radius-sm); font-family: 'Cairo',sans-serif; font-size: 14px; cursor: pointer; }
+
+  /* ─── تأكيد الحذف ─── */
+  .confirm-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center; }
+  .confirm-overlay.open { display: flex; }
+  .confirm-box { background: white; border-radius: var(--radius); padding: 28px; max-width: 360px; text-align: center; box-shadow: var(--shadow-lg); }
+  .confirm-box .confirm-icon { font-size: 44px; margin-bottom: 10px; }
+  .confirm-box h3 { font-size: 17px; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+  .confirm-box p { font-size: 13px; color: var(--gray-600); margin-bottom: 18px; }
+  .confirm-btns { display: flex; gap: 10px; justify-content: center; }
+  .btn-confirm-del { background: var(--red); color: white; border: none; padding: 9px 22px; border-radius: var(--radius-sm); font-family: 'Cairo',sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn-confirm-cancel { background: var(--gray-100); color: var(--gray-600); border: 1.5px solid var(--gray-200); padding: 9px 18px; border-radius: var(--radius-sm); font-family: 'Cairo',sans-serif; font-size: 13px; cursor: pointer; }
+
+  /* ─── Toast ─── */
+  .toast-container { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+  .toast { background: var(--navy); color: white; padding: 12px 24px; border-radius: 50px; font-size: 13px; font-weight: 600; box-shadow: var(--shadow-lg); border-right: 4px solid var(--gold); white-space: nowrap; }
+
+  @media (max-width: 700px) {
+    thead th:nth-child(3), tbody td:nth-child(3),
+    thead th:nth-child(4), tbody td:nth-child(4) { display: none; }
+    .action-btns { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ─── شاشة تسجيل الدخول ─── -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">⚙️</div>
+    <div class="login-badge">🔐 وصول المدير العام فقط</div>
+    <h1>لوحة الإدارة العليا</h1>
+    <p class="login-sub">إنشاء وإدارة حسابات الدلالين</p>
+    <div class="form-group">
+      <label>البريد الإلكتروني</label>
+      <input type="email" id="loginEmail" placeholder="admin@example.com" dir="ltr">
+    </div>
+    <div class="form-group">
+      <label>كلمة المرور</label>
+      <input type="password" id="loginPass" placeholder="••••••••" dir="ltr">
+    </div>
+    <div class="login-err" id="loginErr"></div>
+    <button class="btn-login" onclick="doLogin()">دخول</button>
+  </div>
+</div>
+
+<!-- ─── لوحة التحكم ─── -->
+<div id="adminPanel" style="display:none">
+  <div class="admin-header">
+    <div class="admin-header-inner">
+      <div class="brand">
+        <div class="brand-icon">🏠</div>
+        <div>
+          <strong>لوحة المدير العام</strong>
+          <span>دلالية العقارات</span>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">🚪 خروج</button>
+    </div>
+  </div>
+
+  <main>
+    <!-- إحصائيات -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <span class="stat-num" id="statTotal">0</span>
+        <div class="stat-label">إجمالي المكاتب</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num" id="statActive">0</span>
+        <div class="stat-label">مكتب نشط</div>
+      </div>
+    </div>
+
+    <!-- قسم المكاتب -->
+    <div class="section-bar">
+      <h2>🏢 المكاتب المسجلة</h2>
+      <button class="btn-add" onclick="openAddModal()">➕ إضافة مكتب جديد</button>
+    </div>
+
+    <div class="offices-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>المكتب</th>
+            <th>رقم الهاتف</th>
+            <th>المحافظة</th>
+            <th>رابط الزبائن</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="officesBody">
+          <tr>
+            <td colspan="5">
+              <div class="empty-table">
+                <div class="empty-icon">⏳</div>
+                <p>جاري التحميل...</p>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<!-- ─── نافذة إضافة مكتب ─── -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">➕ إضافة مكتب جديد</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <p class="divider-label">📋 بيانات المكتب</p>
+
+      <div class="form-group">
+        <label>اسم المكتب *</label>
+        <input type="text" id="fOfficeName" placeholder="مثال: مكتب الأمير للعقارات">
+      </div>
+      <div class="form-group">
+        <label>اسم صاحب المكتب (الدلال) *</label>
+        <input type="text" id="fOwnerName" placeholder="مثال: جمعة عزيز">
+      </div>
+      <div class="form-group">
+        <label>رقم الهاتف *</label>
+        <input type="tel" id="fPhone" placeholder="07xxxxxxxxx" dir="ltr" style="text-align:right">
+      </div>
+      <div class="form-group">
+        <label>المحافظة</label>
+        <select id="fGov" style="padding:11px 14px;border:1.5px solid var(--gray-200);border-radius:var(--radius-sm);font-family:Cairo,sans-serif;font-size:14px;outline:none;background:var(--gray-100);width:100%">
+          <option value="">اختر...</option>
+          <option>بغداد</option><option>البصرة</option><option>نينوى</option><option>أربيل</option>
+          <option>النجف</option><option>كربلاء</option><option>الأنبار</option><option>ذي قار</option>
+          <option>ديالى</option><option>صلاح الدين</option><option>كركوك</option><option>بابل</option>
+          <option>واسط</option><option>ميسان</option><option>المثنى</option><option>القادسية</option>
+          <option>دهوك</option><option>السليمانية</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>معرّف المكتب (officeId) *</label>
+        <input type="text" id="fOfficeId" placeholder="مثال: al-amir (بالإنجليزية، بدون مسافات)" dir="ltr" style="text-align:right">
+        <small style="font-size:11px;color:var(--gray-400)">يُستخدم في الرابط — استخدم أحرف إنجليزية وأرقام وشرطة فقط</small>
+      </div>
+
+      <hr class="divider">
+      <p class="divider-label">🔑 حساب تسجيل الدخول (للدلال)</p>
+
+      <div class="form-group">
+        <label>البريد الإلكتروني *</label>
+        <input type="email" id="fEmail" placeholder="broker@example.com" dir="ltr" style="text-align:right">
+      </div>
+      <div class="form-group">
+        <label>كلمة المرور *</label>
+        <input type="password" id="fPassword" placeholder="8 أحرف على الأقل" dir="ltr" style="text-align:right">
+        <small style="font-size:11px;color:var(--gray-400)">أعطِ هذه البيانات للدلال لتسجيل الدخول في admin.html</small>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-save" id="btnSave" onclick="createOffice()">💾 إنشاء المكتب</button>
+      <button class="btn-cancel" onclick="closeModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── تأكيد الحذف ─── -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-icon">⚠️</div>
+    <h3>حذف المكتب</h3>
+    <p>سيتم حذف بيانات المكتب فقط. الإعلانات المرتبطة به تبقى في قاعدة البيانات.</p>
+    <div class="confirm-btns">
+      <button class="btn-confirm-del" id="confirmDelBtn">نعم، احذف</button>
+      <button class="btn-confirm-cancel" onclick="document.getElementById('confirmOverlay').classList.remove('open')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Firebase SDK ─── -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+  onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getFirestore, collection, getDocs, addDoc, deleteDoc, doc, query, where, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ─── نفس إعدادات Firebase ───
+const firebaseConfig = {
+  apiKey: "AIzaSyDZd9oE3GcR8kqRXmQaWv2BkcfZt1o29M8",
+  authDomain: "dalal-real.firebaseapp.com",
+  projectId: "dalal-real",
+  storageBucket: "dalal-real.firebasestorage.app",
+  messagingSenderId: "302370946772",
+  appId: "1:302370946772:web:f2493c04480fdd4d4f0541"
+};
+
+// ─── حساب المدير العام (غيّر هذا البريد وكلمة المرور) ───
+const SUPER_ADMIN_EMAIL = "superadmin@dalal-real.com";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let offices = [];
+let pendingDeleteDocId = null;
+
+// ─── تسجيل الدخول ───
+onAuthStateChanged(auth, async (user) => {
+  if (user && user.email === SUPER_ADMIN_EMAIL) {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('adminPanel').style.display = 'block';
+    await loadOffices();
+  } else if (user) {
+    // دلال عادي حاول يدخل هنا
+    await signOut(auth);
+    showErr('⛔ هذا الحساب ليس له صلاحية الوصول لهذه اللوحة');
+  } else {
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('adminPanel').style.display = 'none';
+  }
+});
+
+window.doLogin = async function() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  showErr('');
+  if (!email || !pass) { showErr('⚠️ أدخل البريد وكلمة المرور'); return; }
+  try {
+    await signInWithEmailAndPassword(auth, email, pass);
+  } catch (e) {
+    showErr('❌ بيانات الدخول غير صحيحة');
+  }
+};
+
+window.doLogout = async function() {
+  await signOut(auth);
+};
+
+function showErr(msg) {
+  document.getElementById('loginErr').textContent = msg;
+}
+
+// ─── تحميل المكاتب ───
+async function loadOffices() {
+  try {
+    const snap = await getDocs(collection(db, 'offices'));
+    offices = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
+    renderOffices();
+    updateStats();
+  } catch (e) {
+    console.error(e);
+    showToast('❌ تعذّر تحميل المكاتب');
+  }
+}
+
+function renderOffices() {
+  const tbody = document.getElementById('officesBody');
+  if (!offices.length) {
+    tbody.innerHTML = `<tr><td colspan="5">
+      <div class="empty-table">
+        <div class="empty-icon">🏢</div>
+        <p>لا توجد مكاتب مسجلة بعد — أضف أول مكتب الآن</p>
+      </div>
+    </td></tr>`;
+    return;
+  }
+
+  const baseUrl = window.location.href.replace(/superadmin\.html.*$/, 'index.html');
+
+  tbody.innerHTML = offices.map(o => {
+    const publicUrl = `${baseUrl}?office=${o.officeId || ''}`;
+    return `<tr>
+      <td class="office-name-cell">
+        <strong>${escHtml(o.officeName || '—')}</strong>
+        <span>${escHtml(o.ownerName || '')}</span>
+      </td>
+      <td>${escHtml(o.phone || '—')}</td>
+      <td>${escHtml(o.governorate || '—')}</td>
+      <td>
+        <div class="link-cell" title="${publicUrl}">${publicUrl}</div>
+      </td>
+      <td>
+        <div class="action-btns">
+          <button class="btn-copy" onclick="copyLink('${publicUrl}')">📋 نسخ الرابط</button>
+          <button class="btn-delete-office" onclick="askDelete('${o.docId}', '${escHtml(o.officeName || '')}')">🗑️ حذف</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function updateStats() {
+  document.getElementById('statTotal').textContent = offices.length;
+  document.getElementById('statActive').textContent = offices.length;
+}
+
+// ─── نسخ الرابط ───
+window.copyLink = function(url) {
+  navigator.clipboard.writeText(url).then(() => showToast('✅ تم نسخ الرابط'));
+};
+
+// ─── إضافة مكتب جديد ───
+window.openAddModal = function() {
+  ['fOfficeName','fOwnerName','fPhone','fOfficeId','fEmail','fPassword'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('fGov').value = '';
+  document.getElementById('btnSave').disabled = false;
+  document.getElementById('btnSave').textContent = '💾 إنشاء المكتب';
+  document.getElementById('addModal').classList.add('open');
+};
+
+window.closeModal = function() {
+  document.getElementById('addModal').classList.remove('open');
+};
+
+window.createOffice = async function() {
+  const officeName = document.getElementById('fOfficeName').value.trim();
+  const ownerName = document.getElementById('fOwnerName').value.trim();
+  const phone = document.getElementById('fPhone').value.trim();
+  const officeId = document.getElementById('fOfficeId').value.trim().replace(/\s+/g, '-');
+  const gov = document.getElementById('fGov').value;
+  const email = document.getElementById('fEmail').value.trim();
+  const password = document.getElementById('fPassword').value;
+
+  if (!officeName || !ownerName || !phone || !officeId || !email || !password) {
+    showToast('⚠️ يرجى ملء جميع الحقول الإلزامية');
+    return;
+  }
+  if (!/^[a-zA-Z0-9\-_]+$/.test(officeId)) {
+    showToast('⚠️ معرّف المكتب يجب أن يحتوي على أحرف إنجليزية وأرقام وشرطة فقط');
+    return;
+  }
+  if (password.length < 8) {
+    showToast('⚠️ كلمة المرور يجب أن تكون 8 أحرف على الأقل');
+    return;
+  }
+
+  // تحقق من عدم تكرار officeId
+  const existing = offices.find(o => o.officeId === officeId);
+  if (existing) {
+    showToast('⚠️ معرّف المكتب هذا موجود مسبقاً، اختر معرّفاً آخر');
+    return;
+  }
+
+  const btn = document.getElementById('btnSave');
+  btn.disabled = true;
+  btn.textContent = '⏳ جاري الإنشاء...';
+
+  try {
+    // 1. إنشاء حساب Firebase Auth للدلال
+    const userCred = await createUserWithEmailAndPassword(auth, email, password);
+    const uid = userCred.user.uid;
+
+    // 2. حفظ بيانات المكتب في Firestore
+    await addDoc(collection(db, 'offices'), {
+      officeName,
+      ownerName,
+      phone,
+      officeId,
+      governorate: gov,
+      ownerUid: uid,
+      email,
+      createdAt: serverTimestamp()
+    });
+
+    showToast('🎉 تم إنشاء المكتب بنجاح!');
+    closeModal();
+    await loadOffices();
+
+    // عرض الرابط
+    const baseUrl = window.location.href.replace(/superadmin\.html.*$/, 'index.html');
+    const publicUrl = `${baseUrl}?office=${officeId}`;
+    setTimeout(() => {
+      navigator.clipboard.writeText(publicUrl);
+      showToast(`📋 تم نسخ رابط المكتب: ${officeName}`);
+    }, 1000);
+
+  } catch (e) {
+    console.error(e);
+    if (e.code === 'auth/email-already-in-use') {
+      showToast('❌ هذا البريد الإلكتروني مستخدم مسبقاً');
+    } else if (e.code === 'auth/weak-password') {
+      showToast('❌ كلمة المرور ضعيفة جداً');
+    } else {
+      showToast('❌ حدث خطأ أثناء الإنشاء: ' + e.message);
+    }
+    btn.disabled = false;
+    btn.textContent = '💾 إنشاء المكتب';
+  }
+};
+
+// ─── حذف مكتب ───
+window.askDelete = function(docId, name) {
+  pendingDeleteDocId = docId;
+  document.querySelector('#confirmOverlay .confirm-box p').textContent =
+    `هل تريد حذف مكتب "${name}"؟ لن يتمكن الدلال من تسجيل الدخول بعد الحذف.`;
+  document.getElementById('confirmOverlay').classList.add('open');
+  document.getElementById('confirmDelBtn').onclick = async () => {
+    try {
+      await deleteDoc(doc(db, 'offices', pendingDeleteDocId));
+      showToast('🗑️ تم حذف المكتب');
+      document.getElementById('confirmOverlay').classList.remove('open');
+      await loadOffices();
+    } catch (e) {
+      showToast('❌ تعذّر الحذف');
+    }
+  };
+};
+
+// ─── أدوات مساعدة ───
+function showToast(msg) {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = msg;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 3800);
+}
+
+function escHtml(str) {
+  const d = document.createElement('div');
+  d.textContent = str || '';
+  return d.innerHTML;
+}
+
+document.getElementById('addModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+document.getElementById('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
